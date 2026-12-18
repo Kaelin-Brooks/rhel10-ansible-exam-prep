@@ -1,0 +1,33 @@
+---
+- name: Make corrections to /etc/issue
+  hosts: node4
+  gather_facts: true
+  become: true
+  tasks: 
+    - name: Fix /etc/issue
+      ansible.builtin.copy:
+        content: "Development\n"
+        dest: /etc/issue
+      when: inventory_hostname in groups['dev']
+
+    - name: Fix /etc/issue
+      ansible.builtin.copy: 
+        content: "Production\n"
+        dest: /etc/issue
+      when: inventory_hostname in groups['prod']
+
+    - name: Fix /etc/issue
+      ansible.builtin.copy:
+        content: "Test\n"
+        dest: /etc/issue
+      when: inventory_hostname in groups['test']
+
+    - name: Fix /etc/issue
+      ansible.builtin.copy: 
+        content: "Balacer\n"
+        dest: /etc/issue
+      when: inventory_hostname in groups['balancer'] 
+
+
+
+
