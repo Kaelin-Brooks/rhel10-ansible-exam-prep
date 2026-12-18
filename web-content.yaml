@@ -1,0 +1,31 @@
+---
+- name: Automate web content
+  hosts: all
+  become: true
+  tasks: 
+    - name: Create group
+      ansible.builtin.group: 
+        name: devops
+        state: present 
+
+    - name: Create directory
+      ansible.builtin.file:
+        name: /webdev
+        state: directory
+        group: devops
+        mode: '2755'
+        setype: httpd_sys_content_t
+
+    - name: Make index file
+      ansible.builtin.copy:
+        content: "Development\n"
+        dest: /webdev/index.html
+        setype: httpd_sys_content_t
+
+    - name: Make sym link
+      ansible.builtin.file:
+        src: /webdev
+        dest: /var/www/html/webdev
+        state: link
+        force: yes
+
