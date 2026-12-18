@@ -1,0 +1,7 @@
+---
+- name: Use apache role
+  hosts: dev 
+  become: true
+  gather_facts: true
+  roles: 
+    - role: apache 
