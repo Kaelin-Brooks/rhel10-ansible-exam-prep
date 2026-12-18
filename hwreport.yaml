@@ -1,0 +1,10 @@
+---
+- name: Deploy hardware report
+  hosts: all
+  gather_facts: true
+  become: true
+  tasks: 
+    - name: Create hwreport from template
+      ansible.builtin.template: 
+       src: hwreport.j2
+       dest: /root/hwreport.txt 
