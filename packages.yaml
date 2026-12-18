@@ -1,0 +1,28 @@
+---
+- name: Install mariadb and php
+  hosts: dev, test, prod
+  become: true
+  gather_facts:
+  tasks: 
+    - name: Install mariadb and  php
+      ansible.builtin.package:
+        name: 
+          - mariadb
+          - php
+        state: latest
+
+- name: Install RPM Dev Tools and update packages
+  hosts: dev
+  become: true
+  gather_facts: true
+  tasks: 
+    - name: Install RPM Dev  Tools
+      ansible.builtin.package: 
+        name: "@RPM Development Tools"
+        state: present
+
+    - name: Update packages
+      ansible.builtin.package: 
+        name: '*'
+        state: latest 
+
