@@ -1,0 +1,42 @@
+---
+- name: Add admin to sudoers & Create repo on managed nodes
+  hosts: all 
+  become: true
+  gather_facts: true
+  tasks: 
+    - name: Add admin user to sudoers 
+      ansible.builtin.copy:
+        content: "admin ALL=(ALL) NOPASSWD: ALL\n"
+        dest: /etc/sudoers.d/admin
+        owner: root
+        group: root
+        mode: '0440'
+        validate: 
+
+    - name: Append /etc/hosts
+      ansible.builtin.blockinfile:
+        path: /etc/hosts
+        marker: "<!-- {mark} ANSIBLE MANAGED BLOCK -->"
+        block: |
+          192.168.188.142  ansible.controller.example.com
+
+
+    - name: Create repo file
+      ansible.builtin.copy:
+        dest: /etc/yum.repos.d/ansible.repo
+        mode: "0644"
+        content: |
+          name: AppStream
+          baseurl: http://ansible.controller.example.com/RHEL10/AppStream
+          enabled: 1
+          gpgcheck: 0  
+          name: BaseOS
+          baseurl: http://ansible.controller.example.com/RHEL10/BaseOS
+          enabled: 1
+          gpgcheck: 0
+      notify: dnf clean
+
+  handlers: 
+    - name: dnf clean
+      ansible.builtin.command:
+        cmd: dnf clean all 
