@@ -1,0 +1,64 @@
+---
+- name: Create users based on job description (developer)
+  hosts: dev, test
+  become: true
+  gather_facts: true
+  vars_files: 
+    - user_list.yaml
+    - locker.yaml 
+
+  tasks: 
+    - name: Ensure weekend group exists
+      ansible.builtin.group:
+        name: weekend
+        state: present
+
+    - name: Developer user creation
+      ansible.builtin.user: 
+        name: "{{ item.name }}"
+        state: present
+        group: weekend
+        password: "{{ pw_developer | password_hash ('sha512','examsalt') }}"
+      loop: "{{ users }}"
+      when: item.job == "developer" 
+
+    - name: Password aging
+      ansible.builtin.command: 
+        cmd: "chage -M 30 {{ item.name }}"
+      loop: "{{ users }}"
+      when: item.job == "developer"
+      changed_when: false
+
+- name: Create users based on job description (manager)
+  hosts: prod
+  become: true
+  gather_facts: true
+  vars_files: 
+    - user_list.yaml
+    - locker.yaml 
+
+  tasks: 
+    - name: Ensure december group exists
+      ansible.builtin.group:
+        name: december
+        state: present
+
+    - name: Manager user creation
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        state: present
+        group: december
+        password: "{{ pw_manager | password_hash ('sha512','examsalt') }}"
+      loop: "{{ users }}"
+      when: item.job == "manager"
+
+    - name: Password aging
+      ansible.builtin.command: 
+        cmd: "chage -M 30 {{ item.name }}"
+      loop: "{{ users }}"
+      when: item.job == "manager"
+      changed_when: false
+
+
+
+
