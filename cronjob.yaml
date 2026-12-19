@@ -1,0 +1,21 @@
+---
+- name: Create a cron job for the admin user node4
+  hosts: node4
+  become: true
+  gather_facts: true
+  tasks: 
+    - name: Create a cron job
+      ansible.builtin.cron:
+        name: "Log comment Mon-Web every 10 minutes from 12pm - 3pm"
+        user: admin
+        state: present
+        hour: '12-15'
+        minute: '*/10'
+        day: "1-3"
+        job: 'logger "This is a practice attempt"'
+
+
+
+
+
+
