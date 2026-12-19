@@ -1,0 +1,12 @@
+---
+- name: Automate timesync
+  hosts: all
+  become: true
+  gather_facts: true
+  vars: 
+    timesync_ntp_servers:
+      - hostname: classroom.example.com
+        iburst: true
+  roles:  
+      - rhel-system-roles.timesync
+
